@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PYaug - Аугментация изображений</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PYaug</h1>
+            <p class="subtitle">Аугментация изображений для задачи классификации</p>
+        </header>
+
+        <main>
+            <!-- Панель загрузки датасета -->
+            <section class="panel" id="dataset-panel">
+                <h2>1. Датасет</h2>
+                <div class="form-group">
+                    <label for="dataset-path">Путь к датасету:</label>
+                    <div class="input-with-browse">
+                        <input type="text" id="dataset-path" placeholder="C:\путь\к\датасету">
+                        <button type="button" id="browse-dataset" class="btn btn-secondary btn-browse" title="Выбрать папку">📁</button>
+                    </div>
+                    <button id="load-dataset" class="btn btn-primary">Загрузить</button>
+                </div>
+                <div id="dataset-info" class="info-box hidden">
+                    <h4>Информация о датасете:</h4>
+                    <div id="dataset-stats"></div>
+                </div>
+            </section>
+
+            <!-- Выбор аугментаций -->
+            <section class="panel" id="augmentation-panel">
+                <h2>2. Аугментации</h2>
+
+                <div class="aug-categories">
+                    <div class="aug-category">
+                        <h4>Шум</h4>
+                        <div class="aug-items" id="noise-augmentations"></div>
+                    </div>
+                    <div class="aug-category">
+                        <h4>Фильтры</h4>
+                        <div class="aug-items" id="filter-augmentations"></div>
+                    </div>
+                    <div class="aug-category">
+                        <h4>Гистограмма</h4>
+                        <div class="aug-items" id="histogram-augmentations"></div>
+                    </div>
+                    <div class="aug-category">
+                        <h4>Цветовые пространства</h4>
+                        <div class="aug-items" id="color-augmentations"></div>
+                    </div>
+                    <div class="aug-category">
+                        <h4>Градиенты</h4>
+                        <div class="aug-items" id="gradient-augmentations"></div>
+                    </div>
+                    <div class="aug-category">
+                        <h4>Геометрические</h4>
+                        <div class="aug-items" id="geometric-augmentations"></div>
+                    </div>
+                    <div class="aug-category">
+                        <h4>Специальные</h4>
+                        <div class="aug-items" id="special-augmentations"></div>
+                    </div>
+                </div>
+
+                <div class="selected-augmentations">
+                    <h4>Выбранные аугментации:</h4>
+                    <div id="selected-list"></div>
+                </div>
+            </section>
+
+            <!-- Предпросмотр -->
+            <section class="panel" id="preview-panel">
+                <h2>3. Предпросмотр</h2>
+                <div class="form-group inline">
+                    <label for="preview-class">Класс:</label>
+                    <select id="preview-class"></select>
+                    <button id="preview-btn" class="btn btn-secondary">Обновить</button>
+                </div>
+                <div class="preview-container">
+                    <div class="preview-box">
+                        <h4>Оригинал</h4>
+                        <img id="original-img" alt="Оригинальное изображение">
+                    </div>
+                    <div class="preview-arrow">→</div>
+                    <div class="preview-box">
+                        <h4>После аугментации</h4>
+                        <img id="augmented-img" alt="Аугментированное изображение">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Настройки экспорта -->
+            <section class="panel" id="export-panel">
+                <h2>4. Экспорт</h2>
+                <div class="form-group">
+                    <label for="output-path">Путь для сохранения:</label>
+                    <div class="input-with-browse">
+                        <input type="text" id="output-path" placeholder="C:\путь\для\результата">
+                        <button type="button" id="browse-output" class="btn btn-secondary btn-browse" title="Выбрать папку">📁</button>
+                    </div>
+                </div>
+
+                <div class="split-config">
+                    <h4>Разделение датасета:</h4>
+                    <div class="split-inputs">
+                        <div class="split-item">
+                            <label>Train:</label>
+                            <input type="number" id="train-ratio" value="70" min="0" max="100">%
+                        </div>
+                        <div class="split-item">
+                            <label>Val:</label>
+                            <input type="number" id="val-ratio" value="15" min="0" max="100">%
+                        </div>
+                        <div class="split-item">
+                            <label>Test:</label>
+                            <input type="number" id="test-ratio" value="15" min="0" max="100">%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="aug-factor">Коэффициент аугментации:</label>
+                    <input type="number" id="aug-factor" value="2" min="1" max="10">
+                    <span class="hint">Во сколько раз увеличить выборку</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Применять к:</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="apply-train" checked> Train</label>
+                        <label><input type="checkbox" id="apply-val"> Validation</label>
+                        <label><input type="checkbox" id="apply-test"> Test</label>
+                    </div>
+                </div>
+
+                <button id="run-augmentation" class="btn btn-primary btn-large">Запустить аугментацию</button>
+
+                <div id="progress-container" class="hidden">
+                    <div class="progress-bar">
+                        <div id="progress-fill"></div>
+                    </div>
+                    <p id="progress-text"></p>
+                </div>
+
+                <div id="result-container" class="hidden">
+                    <h4>Результат:</h4>
+                    <div id="result-stats"></div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>PYaug v1.0 | Курсовой проект</p>
+        </footer>
+    </div>
+
+    <!-- Модальное окно параметров -->
+    <div id="params-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="modal-title">Параметры аугментации</h3>
+            <div id="modal-params"></div>
+            <div class="modal-buttons">
+                <button id="modal-cancel" class="btn btn-secondary">Отмена</button>
+                <button id="modal-apply" class="btn btn-primary">Применить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+
+    <!-- Модальное окно ошибки -->
+    <div id="error-modal" class="modal hidden">
+        <div class="modal-content error-modal">
+            <div class="error-icon">⚠️</div>
+            <h3>Ошибка</h3>
+            <div id="error-message" class="error-text"></div>
+            <div class="modal-buttons">
+                <button id="error-ok" class="btn btn-primary">Понятно</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
